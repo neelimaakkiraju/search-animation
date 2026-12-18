@@ -1,89 +1,70 @@
-import { useState } from "react";
-import {
-  FiSettings,
-  FiFile,
-  FiUsers,
-  FiMessageSquare,
-  FiList,
-} from "react-icons/fi";
+import { useEffect, useRef } from "react";
+import { FiSettings, FiFile, FiUsers, FiMessageSquare, FiList } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function FilterMenu({
-  filters,
-  setFilters,
-  settingsOpen,
-  setSettingsOpen,
-}) {
-  // Use controlled open state from parent
-  // If settingsOpen/setSettingsOpen are passed, use them, else fallback to local state
-  const [localOpen, setLocalOpen] = useState(false);
-  const open = typeof settingsOpen === "boolean" ? settingsOpen : localOpen;
-  const setOpen = setSettingsOpen || setLocalOpen;
+const OPTIONS = [
+  { key: "files", label: "Files", icon: FiFile },
+  { key: "people", label: "People", icon: FiUsers },
+  { key: "chats", label: "Chats", icon: FiMessageSquare },
+  { key: "lists", label: "Lists", icon: FiList },
+];
 
-  const handleToggle = (key) => {
-    const newFilters = { ...filters, [key]: !filters[key] };
-    console.log("Toggling:", key, "New state:", newFilters);
-    setFilters(newFilters);
-  };
+export default function FilterMenu({ filters, setFilters, open, setOpen }) {
+  const rootRef = useRef(null);
+
+  /* Close on outside click and Escape. */
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (e) => !rootRef.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, setOpen]);
 
   return (
-    <div className="relative">
+    <div className="relative" ref={rootRef}>
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="p-2 text-gray-600 hover:text-black"
-        aria-label="Settings"
+        aria-label="Choose result types"
+        aria-haspopup="true"
+        aria-expanded={open}
+        className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white"
       >
-        <FiSettings size={18} />
+        <FiSettings size={18} aria-hidden="true" />
       </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
-            className="absolute right-0 mt-2 bg-white shadow-lg rounded-md p-3 w-40 text-sm z-50"
+            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.97 }}
+            transition={{ duration: 0.15 }}
+            className="absolute right-0 z-50 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-2 text-sm shadow-xl dark:border-white/10 dark:bg-slate-800"
           >
-            {[
-              { key: "files", icon: FiFile },
-              { key: "people", icon: FiUsers },
-              { key: "chats", icon: FiMessageSquare },
-              { key: "lists", icon: FiList },
-            ].map(({ key, icon: Icon }) => (
-              <div
-                key={key}
-                className="flex items-center justify-between py-1 group"
-              >
-                <div className="flex items-center space-x-2">
-                  <Icon size={16} className="text-gray-500" />
-                  <span className="capitalize">{key}</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  {/* <FiExternalLink
-                    size={14}
-                    className="text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                  /> */}
-                  <label className="relative inline-block w-9 h-5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="hidden"
-                      checked={filters[key]}
-                      onChange={() => handleToggle(key)}
-                    />
-                    <div
-                      className={`absolute inset-0 rounded-full transition-colors duration-200 ease-in-out ${
-                        filters[key] ? "bg-black" : "bg-gray-300"
-                      }`}
-                    >
-                      <div
-                        className={`absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${
-                          filters[key] ? "translate-x-4" : "translate-x-0"
-                        }`}
-                      />
-                    </div>
-                  </label>
-                </div>
-              </div>
+            {OPTIONS.map(({ key, label, icon: Icon }) => (
+              <label key={key} className="flex cursor-pointer items-center justify-between rounded-xl px-2 py-2 hover:bg-slate-50 dark:hover:bg-white/5">
+                <span className="flex items-center gap-2">
+                  <Icon size={16} aria-hidden="true" className="text-slate-500" />
+                  {label}
+                </span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={filters[key]}
+                  onChange={() => setFilters({ ...filters, [key]: !filters[key] })}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className="relative h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-indigo-500 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-400 peer-focus-visible:ring-offset-2 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 dark:bg-slate-600"
+                />
+              </label>
             ))}
           </motion.div>
         )}

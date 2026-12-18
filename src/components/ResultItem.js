@@ -1,161 +1,104 @@
 import { useState } from "react";
-import { FiFile, FiFolder, FiExternalLink, FiLink } from "react-icons/fi";
 import { motion } from "framer-motion";
+import { FiExternalLink, FiFile, FiFilm, FiFolder, FiImage, FiLink } from "react-icons/fi";
 
-// SVG icons for image and video
-const ImageIcon = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="#6B7280" // Tailwind gray-500
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="w-5 h-5"
-  >
-    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-    <circle cx="8.5" cy="8.5" r="1.5" />
-    <path d="M21 15l-5-5L5 21" />
-  </svg>
-);
-const VideoIcon = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="#6B7280" // Tailwind gray-500
-    className="w-4 h-4"
-  >
-    <polygon points="6,4 20,12 6,20" />
-  </svg>
-);
+import { splitByQuery } from "../utils/highlight";
 
-export default function ResultItem(props) {
-  const { item, query, settingsOpen } = props;
-  const [hovered, setHovered] = useState(false);
+/* Demo data has no real URLs, so actions point at a placeholder. */
+const DEMO_URL = "https://example.com/not-found";
+
+const STATUS_STYLES = [
+  [/active now/i, "bg-green-400"],
+  [/active|away|idle/i, "bg-yellow-400"],
+  [/unactivated|inactive|offline/i, "bg-red-400"],
+];
+
+const statusColor = (status = "") => STATUS_STYLES.find(([re]) => re.test(status))?.[1] ?? "bg-slate-300";
+
+function FileGlyph({ name }) {
+  if (/\.(jpe?g|png|gif)$/i.test(name)) return <FiImage aria-hidden="true" />;
+  if (/\.(mp4|avi|mov)$/i.test(name)) return <FiFilm aria-hidden="true" />;
+  return <FiFile aria-hidden="true" />;
+}
+
+export default function ResultItem({ item, query, settingsOpen }) {
   const [copied, setCopied] = useState(false);
-  const highlight = (text) =>
-    text.split(new RegExp(`(${query})`, "gi")).map((part, i) =>
-      part.toLowerCase() === query.toLowerCase() ? (
-        <mark key={i} className="bg-orange-200">
-          {part}
-        </mark>
-      ) : (
-        part
-      )
-    );
 
-  // Use a dummy not found page for all actions
-  const itemUrl = "https://example.com/not-found";
-
-  const handleOpenTab = (e) => {
-    e.stopPropagation();
-    window.open(itemUrl, "_blank");
-  };
-
-  const handleCopy = async (e) => {
-    e.stopPropagation();
+  const copy = async () => {
     try {
-      await navigator.clipboard.writeText(itemUrl);
+      await navigator.clipboard.writeText(DEMO_URL);
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
-    } catch {}
+    } catch {
+      /* clipboard blocked — nothing to do */
+    }
   };
 
   return (
-    <motion.div
+    <motion.li
       layout
-      initial={{ opacity: 0, y: 5 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`flex items-center gap-3 p-5 rounded-md cursor-pointer relative ${
-        !settingsOpen ? "hover:bg-gray-50" : ""
-      }`}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      className={`group relative flex items-center gap-3 p-5 ${settingsOpen ? "" : "hover:bg-slate-50 focus-within:bg-slate-50 dark:hover:bg-white/5 dark:focus-within:bg-white/5"}`}
     >
-      {item.type === "person" && (
-        <span className="relative w-8 h-8 block">
-          <img
-            src={item.avatar}
-            alt={item.name}
-            className="w-8 h-8 rounded-md"
+      {item.type === "person" ? (
+        <span className="relative block h-10 w-10 shrink-0">
+          <img src={item.avatar} alt="" width="40" height="40" loading="lazy" className="h-10 w-10 rounded-xl object-cover" />
+          <span
+            title={item.status}
+            className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-slate-900 ${statusColor(item.status)}`}
           />
-          {item.status && (
-            <span
-              className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${
-                item.status.toLowerCase().includes("active now")
-                  ? "bg-green-400"
-                  : item.status.toLowerCase().includes("active") ||
-                    item.status.toLowerCase().includes("away") ||
-                    item.status.toLowerCase().includes("idle")
-                  ? "bg-yellow-400"
-                  : item.status.toLowerCase().includes("unactivated") ||
-                    item.status.toLowerCase().includes("inactive") ||
-                    item.status.toLowerCase().includes("offline")
-                  ? "bg-red-400"
-                  : "bg-gray-300"
-              }`}
-            />
-          )}
         </span>
-      )}
-      {item.type === "folder" && (
-        <span className="w-8 h-8 flex items-center justify-center rounded-md bg-gray-100">
-          <FiFolder className="text-gray-500 w-5 h-5" />
-        </span>
-      )}
-      {item.type === "file" && (
-        <span className="w-8 h-8 flex items-center justify-center rounded-md bg-gray-100">
-          {/* Choose icon based on file extension */}
-          {/\.(jpg|jpeg|png|gif)$/i.test(item.name) ? (
-            <ImageIcon />
-          ) : /\.(mp4|avi|mov)$/i.test(item.name) ? (
-            <VideoIcon />
-          ) : (
-            <FiFile className="text-gray-500 w-5 h-5" />
-          )}
+      ) : (
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-lg text-slate-500 dark:bg-white/10 dark:text-slate-300">
+          {item.type === "folder" ? <FiFolder aria-hidden="true" /> : <FileGlyph name={item.name} />}
         </span>
       )}
 
-      <div>
-        <div className="font-medium">{highlight(item.name)}</div>
-        <div className="text-xs text-gray-500">
-          {item.status || item.details}
+      <div className="min-w-0">
+        <div className="truncate font-medium">
+          {splitByQuery(item.name, query).map((part, i) =>
+            part.match ? (
+              <mark key={i} className="rounded bg-amber-200 px-0.5 text-slate-900">
+                {part.text}
+              </mark>
+            ) : (
+              part.text
+            )
+          )}
         </div>
+        <div className="truncate text-xs text-slate-500">{item.status || item.details}</div>
       </div>
 
-      {/* Show icons on hover for all items, but hide if settingsOpen */}
-      {hovered && !settingsOpen && (
-        <>
-          <div className="absolute right-4 flex gap-2 items-center z-10">
-            <div className="relative">
-              <button
-                title="Copy link"
-                onClick={handleCopy}
-                className="p-1.5 rounded-full bg-white shadow border border-gray-200 hover:bg-gray-100 focus:outline-none group"
-              >
-                <FiLink className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
-              </button>
-              {copied && (
-                <div className="absolute left-1/2 -translate-x-1/2 -top-8 z-20">
-                  <span className="px-3 py-1 text-xs rounded-full bg-gray-900 text-white shadow-sm animate-fade-in whitespace-nowrap">
-                    Link copied!
-                  </span>
-                </div>
-              )}
-            </div>
+      {/* Actions appear on hover AND keyboard focus (they used to be hover-only). */}
+      {!settingsOpen && (
+        <div className="absolute right-4 flex items-center gap-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          <span className="relative">
             <button
-              title="Open in new tab"
-              onClick={handleOpenTab}
-              className="p-1.5 rounded-full bg-white shadow border border-gray-200 hover:bg-gray-100 focus:outline-none group"
+              type="button"
+              onClick={copy}
+              aria-label={`Copy link to ${item.name}`}
+              className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-500 shadow transition hover:text-slate-900 dark:border-white/10 dark:bg-slate-800 dark:hover:text-white"
             >
-              <FiExternalLink className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
+              <FiLink className="h-4 w-4" aria-hidden="true" />
             </button>
-          </div>
-        </>
+            {copied && (
+              <span role="status" className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-slate-900 px-3 py-1 text-xs text-white shadow dark:bg-white dark:text-slate-900">
+                Link copied!
+              </span>
+            )}
+          </span>
+          <a
+            href={DEMO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${item.name} in a new tab`}
+            className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-500 shadow transition hover:text-slate-900 dark:border-white/10 dark:bg-slate-800 dark:hover:text-white"
+          >
+            <FiExternalLink className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
       )}
-    </motion.div>
+    </motion.li>
   );
 }

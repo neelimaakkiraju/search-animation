@@ -1,8 +1,20 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen, fireEvent } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+beforeAll(() => {
+  window.matchMedia =
+    window.matchMedia ||
+    (() => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+});
+
+test("renders the search box and the default tabs", () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByRole("searchbox", { name: /search files and people/i })).toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /all/i })).toHaveAttribute("aria-selected", "true");
+});
+
+test("typing a regex metacharacter does not crash the app", () => {
+  render(<App />);
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "(" } });
+  expect(screen.getByRole("searchbox")).toHaveValue("(");
 });

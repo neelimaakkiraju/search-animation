@@ -1,14 +1,12 @@
 export default function ShimmerLoader() {
   return (
-    <div className="animate-pulse space-y-4 divide-y">
-      {[1, 2, 3].map((item) => (
-        <div key={item} className="p-4">
-          <div className="flex items-center space-x-4">
-            <div className="h-12 w-12 rounded-full bg-gray-200"></div>
-            <div className="flex-1 space-y-2">
-              <div className="h-4 w-3/4 bg-gray-200 rounded"></div>
-              <div className="h-3 w-1/2 bg-gray-200 rounded"></div>
-            </div>
+    <div className="animate-pulse divide-y divide-slate-100 dark:divide-white/5" aria-hidden="true">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="flex items-center gap-4 p-5">
+          <div className="h-10 w-10 rounded-xl bg-slate-200 dark:bg-white/10" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 w-3/4 rounded bg-slate-200 dark:bg-white/10" />
+            <div className="h-3 w-1/2 rounded bg-slate-200 dark:bg-white/10" />
           </div>
         </div>
       ))}

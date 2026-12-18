@@ -1,91 +1,53 @@
-# Search Animation App
+# Search UI
 
-<p><b>Modern React + Tailwind CSS search animation app</b> — fast, interactive, and easy to extend.</p>
+An animated instant-search interface with result-type tabs, match highlighting, loading skeletons and dark mode — built with **React, Tailwind CSS and Framer Motion**.
 
-<p>
-<img src="https://img.shields.io/badge/React-18.x-61dafb?logo=react" />
-<img src="https://img.shields.io/badge/TailwindCSS-3.x-38bdf8?logo=tailwindcss" />
-<img src="https://img.shields.io/badge/License-MIT-green" />
-</p>
+**Live demo:** https://search-animation-app.netlify.app/
 
----
+![Search UI in dark mode](docs/screenshot.png)
 
 ## Features
 
-| Feature           | Description                                        |
-| ----------------- | -------------------------------------------------- |
-| 🔍 Search Bar     | Animated search input with instant feedback        |
-| 📋 Filter Menu    | Filter results by category or criteria             |
-| 📄 Result List    | Dynamic, animated result rendering                 |
-| ✨ Shimmer Loader | Beautiful loading animation for async data         |
-| 🗂️ Tabs           | Switch between different result views              |
-| 📱 Responsive UI  | Mobile-first, built with Tailwind CSS              |
-| ⚡ Fast & Modern  | Optimized for performance and developer experience |
+- Instant filtering across files, folders and people, with **match highlighting**
+- Tabs with live result counts and **arrow-key navigation** (ARIA tabs pattern)
+- Settings menu to choose which result types are searched; closes on `Esc` / outside click
+- Skeleton loading state with simulated network latency (timers are always cancelled, so rapid typing can't race)
+- Press **`S`** (or `/`) anywhere to focus the search box; `Esc` clears it
+- Hover actions (copy link / open) are also revealed on **keyboard focus**
+- Dark / light theme that follows the system and remembers your choice
 
----
+## Getting started
 
-## Demo Mode
+```bash
+npm install
+npm start       # dev server
+npm test        # unit + component tests
+npm run build   # production build
+```
 
-No backend? No problem!
+## Project structure
 
-This app runs entirely on the frontend with mock data:
+```
+src/
+  App.js                 state, filtering (memoised) and layout
+  components/            SearchBar, Tabs, FilterMenu, ResultList, ResultItem, ShimmerLoader
+  hooks/useTheme.js      persisted light/dark theme
+  utils/highlight.js     regex-safe query highlighting (+ tests)
+```
 
-- Instantly loads sample data for testing and development
-- No API keys or backend required
-- No errors, just a smooth experience
+## What changed from v1
 
----
+- **Fixed a crash:** typing `(` or `[` threw an invalid-RegExp error because the query was used unescaped
+- **Fixed a broken install:** `react-icons` was imported but missing from `package.json`
+- Fixed stacking `setTimeout` loaders and index-based React keys
+- Implemented the "S quick access" shortcut the UI advertised but never wired up
+- Accessibility: roles/labels for the search box, tabs and switches, keyboard-reachable actions, live result count
+- Removed leftover CRA boilerplate (`App.css`, logo styles, `console.log`) and the placeholder page title
 
-## Tech Stack
+## Tech
 
-| Layer     | Technology                  |
-| --------- | --------------------------- |
-| Framework | React 18, Create React App  |
-| Styling   | Tailwind CSS 3              |
-| State     | React useState/useEffect    |
-| Data      | Local JSON (data.json)      |
-| Testing   | Jest, React Testing Library |
-| Tooling   | ESLint, Prettier            |
+React 19 · Tailwind CSS 3 · Framer Motion · react-icons · Jest + Testing Library
 
----
+## Author
 
-## Project Structure
-
-search-animation/
-│
-├── package.json # Project dependencies & scripts
-├── tailwind.config.js # Tailwind CSS configuration
-├── public/ # Static assets (HTML, manifest, robots)
-│ ├── index.html
-│ ├── manifest.json
-│ └── robots.txt
-├── src/ # Source code
-│ ├── App.js # Main app component
-│ ├── App.css # App styles
-│ ├── index.js # Entry point
-│ ├── data.json # Mock data
-│ ├── components/ # Reusable UI components
-│ │ ├── FilterMenu.js # Filter menu
-│ │ ├── ResultItem.js # Single result item
-│ │ ├── ResultList.js # List of results
-│ │ ├── SearchBar.js # Search input
-│ │ ├── ShimmerLoader.js # Loading animation
-│ │ └── Tabs.js # Tab navigation
-│ ├── App.test.js # App tests
-│ ├── index.css # Tailwind base styles
-│ ├── reportWebVitals.js # Performance reporting
-│ └── setupTests.js # Test setup
-
----
-
-## Scripts
-
-| Command       | Description              |
-| ------------- | ------------------------ |
-| npm start     | Start development server |
-| npm test      | Run tests                |
-| npm run build | Build for production     |
-
----
-
-Bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+[Neelima Akkiraju](https://github.com/neelimaakkiraju)
