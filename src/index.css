@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 body {
-  @apply bg-[#F4F8F9] font-sans text-ink-800 antialiased dark:bg-ink-900 dark:text-slate-100;
+  @apply bg-[#FBF7FD] font-sans text-ink-800 antialiased dark:bg-ink-900 dark:text-slate-100;
 }
 
 :focus-visible {
-  outline: 2px solid #2aa3ae;
+  outline: 2px solid #c06ed3;
   outline-offset: 2px;
 }
 

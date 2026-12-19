@@ -92,7 +92,7 @@ export default function App() {
 
       <nav className="mx-auto flex max-w-2xl items-center justify-between">
         <span className="flex items-center gap-2.5 font-display text-[1.05rem] font-extrabold tracking-tight">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-[0_8px_18px_-8px_rgba(31,138,149,0.8)]">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-[0_8px_18px_-8px_rgba(166,86,184,0.8)]">
             <FiSearch size={17} strokeWidth={2.6} aria-hidden="true" />
           </span>
           Search UI

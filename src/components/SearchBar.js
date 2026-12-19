@@ -5,7 +5,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 const SearchBar = forwardRef(function SearchBar({ query, onChange, onClear, isLoading }, ref) {
   return (
     <div className="p-4 sm:p-5">
-      <div role="search" className="flex items-center gap-3 rounded-2xl border border-ink-800/10 bg-slate-50/80 px-4 py-3.5 transition focus-within:border-brand-400 focus-within:bg-white focus-within:shadow-[0_0_0_5px_rgba(42,163,174,0.12)] dark:border-white/10 dark:bg-ink-900/60 dark:focus-within:bg-ink-900">
+      <div role="search" className="flex items-center gap-3 rounded-2xl border border-ink-800/10 bg-slate-50/80 px-4 py-3.5 transition focus-within:border-brand-400 focus-within:bg-white focus-within:shadow-[0_0_0_5px_rgba(192,110,211,0.12)] dark:border-white/10 dark:bg-ink-900/60 dark:focus-within:bg-ink-900">
         {isLoading ? (
           <AiOutlineLoading3Quarters aria-hidden="true" className="animate-spin text-xl text-brand-500" />
         ) : (
